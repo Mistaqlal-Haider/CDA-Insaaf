@@ -1,0 +1,5 @@
+# CDA-Insaaf Server
+node_modules/
+.env
+uploads/
+*.log

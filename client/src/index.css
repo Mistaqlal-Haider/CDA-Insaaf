@@ -1,0 +1,906 @@
+/* ── Google Font ─────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@import "tailwindcss";
+
+/* ── Tailwind v4: use .dark class for dark: variant (not OS media query) ── */
+@variant dark (&:where(.dark, .dark *));
+
+
+/* ── CDA-Insaaf Design Tokens ────────────────────────────────────── */
+@theme {
+  --font-sans: 'Inter', system-ui, sans-serif;
+
+  /* Brand palette */
+  --color-brand-50:  #eef5ff;
+  --color-brand-100: #d9e9ff;
+  --color-brand-200: #bcd5ff;
+  --color-brand-300: #8eb9ff;
+  --color-brand-400: #5992ff;
+  --color-brand-500: #3a6ee8;
+  --color-brand-600: #2451cc;
+  --color-brand-700: #1d3ea6;
+  --color-brand-800: #1d3687;
+  --color-brand-900: #1e3170;
+  --color-brand-950: #161f4a;
+
+  /* Surface tones */
+  --color-surface-900: #0d1424;
+  --color-surface-800: #121b30;
+  --color-surface-700: #1a2540;
+  --color-surface-600: #233050;
+
+  /* Status */
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger:  #ef4444;
+}
+
+/* ── Theme CSS Variables ─────────────────────────────────────────── */
+/*
+ * Dark mode (default) — glassmorphism on deep navy
+ * Light mode          — frosted glass on light grey
+ *
+ * Components use these vars instead of raw hex so the toggle
+ * instantly repaints every surface with a single class change.
+ */
+
+:root {
+  /* Layout surfaces */
+  --theme-bg:          #0d1424;          /* page background         */
+  --theme-surface:     #121b30;          /* sidebar / topnav        */
+  --theme-card:        rgba(255,255,255,0.04);   /* card / panel bg */
+  --theme-card-hover:  rgba(255,255,255,0.07);
+
+  /* Borders */
+  --theme-border:      rgba(255,255,255,0.08);
+  --theme-border-soft: rgba(255,255,255,0.05);
+
+  /* Text */
+  --theme-text:        #e2e8f0;          /* primary text            */
+  --theme-text-muted:  #64748b;          /* secondary / labels      */
+  --theme-text-faint:  #334155;          /* hints / placeholders    */
+
+  /* Input */
+  --theme-input-bg:    rgba(255,255,255,0.06);
+  --theme-input-border:rgba(255,255,255,0.12);
+
+  /* Misc */
+  --theme-overlay:     rgba(0,0,0,0.7);
+  --theme-topnav-bg:   rgba(18,27,48,0.85);
+}
+
+/* ── Light Mode Overrides ────────────────────────────────────────── */
+.light-mode {
+  /* Layout surfaces */
+  --theme-bg:          #f1f5f9;
+  --theme-surface:     rgba(255,255,255,0.85);
+  --theme-card:        rgba(255,255,255,0.70);
+  --theme-card-hover:  rgba(255,255,255,0.90);
+
+  /* Borders */
+  --theme-border:      rgba(0,0,0,0.09);
+  --theme-border-soft: rgba(0,0,0,0.05);
+
+  /* Text */
+  --theme-text:        #0f172a;
+  --theme-text-muted:  #475569;
+  --theme-text-faint:  #94a3b8;
+
+  /* Input — white bg + slate-200 border (matches Tailwind bg-white border-slate-200) */
+  --theme-input-bg:     #ffffff;
+  --theme-input-border: #e2e8f0;   /* slate-200 */
+
+  /* Misc */
+  --theme-overlay:     rgba(0,0,0,0.5);
+  --theme-topnav-bg:   rgba(255,255,255,0.88);
+}
+
+/* ── Base ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { font-family: var(--font-sans); }
+
+body {
+  margin: 0;
+  background-color: var(--theme-bg);
+  color: var(--theme-text);
+  -webkit-font-smoothing: antialiased;
+  /* Premium smooth transition between dark and light */
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* ── Scrollbar ────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--theme-surface); }
+::-webkit-scrollbar-thumb { background: var(--color-brand-700); border-radius: 3px; }
+
+/* ── Utility: Glassmorphism card ─────────────────────────────────── */
+.glass-card {
+  background: var(--theme-card);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--theme-border);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+/* ── Form input shared style ─────────────────────────────────────── */
+/*
+ * .cda-input applies to <input>, <textarea>, and <select> uniformly.
+ * Dark mode  ≈ Tailwind:  bg-slate-800   border-slate-700   text-white
+ * Light mode ≈ Tailwind:  bg-white       border-slate-200   text-slate-900
+ * Focus ring uses CDA Brand Green (#006837) in both modes.
+ */
+.cda-input {
+  width: 100%;
+  background: var(--theme-input-bg);
+  border: 1px solid var(--theme-input-border);
+  border-radius: 10px;
+  color: var(--theme-text);
+  /* Split shorthand → Tailwind pl-* / pr-* utilities can override without cascade conflicts */
+  padding-top: 0.75rem;
+  padding-right: 1rem;
+  padding-bottom: 0.75rem;
+  padding-left: 1rem;
+  font-size: 0.9375rem;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.3s ease, color 0.3s ease;
+  outline: none;
+}
+
+/* ── Icon-search inputs: ensure the absolute icon never bleeds into text ─
+   Higher specificity (.cda-input.has-icon) beats the base .cda-input rule
+   and guarantees the 16px icon + 14px left-offset = 40px clearance.        */
+.cda-input.has-icon {
+  padding-left: 2.5rem; /* 40px — clears a 16px icon sitting at left: 14px  */
+}
+
+.cda-input::placeholder { color: var(--theme-text-muted); }
+
+/* CDA Green (#006837) focus ring — visible and branded in both modes */
+.cda-input:focus {
+  border-color: #006837;
+  background: var(--theme-card-hover);
+  box-shadow: 0 0 0 3px rgba(0,104,55,0.20);
+}
+.cda-input.error {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+}
+
+/* ── select-specific: force option colours for cross-browser compat ─ */
+select.cda-input option {
+  /* Dark mode default — slate-800 equivalent */
+  background-color: #1e293b;
+  color: #f1f5f9;
+}
+
+/* Light mode input refinements */
+.light-mode .cda-input {
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+}
+.light-mode .cda-input:focus {
+  background: #ffffff;
+  border-color: #006837;
+  box-shadow: 0 0 0 3px rgba(0,104,55,0.18), 0 1px 3px rgba(0,0,0,0.06);
+}
+/* Light mode: options get white bg + dark text (slate-200/slate-900) */
+.light-mode select.cda-input option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+/* ── Primary button ──────────────────────────────────────────────── */
+.cda-btn-primary {
+  width: 100%;
+  padding: 0.8rem 1.5rem;
+  background: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-brand-500) 100%);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9375rem;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 20px rgba(58,110,232,0.35);
+  letter-spacing: 0.02em;
+}
+.cda-btn-primary:hover:not(:disabled) {
+  opacity: 0.92;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(58,110,232,0.45);
+}
+.cda-btn-primary:active:not(:disabled) { transform: translateY(0); }
+.cda-btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* ── Spinner ─────────────────────────────────────────────────────── */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+/* ── Fade-in animation ────────────────────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.fade-in-up { animation: fadeInUp 0.5s ease both; }
+
+/* ── Theme transition helper — applied to any surface panel ──────── */
+/*
+ * Add `.theme-surface` to any element that uses --theme-card or
+ * --theme-surface so it smoothly interpolates during mode switch.
+ */
+.theme-surface {
+  transition:
+    background 0.3s ease,
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    color 0.3s ease;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LIGHT MODE — GLOBAL CONTRAST FIXES
+   These override Tailwind utility classes and common inline-style
+   patterns so every page is readable without editing each component.
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── Text ─────────────────────────────────────────────────────────── */
+/* Tailwind's text-white becomes the dark text variable in light mode  */
+.light-mode .text-white {
+  color: var(--theme-text) !important;
+}
+/* Subtitles that used the old dark-mode muted grey */
+.light-mode [style*="color:#475569"],
+.light-mode [style*="color: #475569"] {
+  color: #334155 !important;
+}
+.light-mode [style*="color:#64748b"],
+.light-mode [style*="color: #64748b"] {
+  color: #475569 !important;
+}
+.light-mode [style*="color:#334155"],
+.light-mode [style*="color: #334155"] {
+  color: #64748b !important;
+}
+
+/* ── Select / Dropdown ────────────────────────────────────────────── */
+/* Native <select> element */
+.light-mode select {
+  background-color: #fff !important;
+  color: #0f172a !important;
+  border-color: rgba(0,0,0,0.12) !important;
+}
+/* Every <option> inside a select (overrides inline background:#1a2540) */
+.light-mode select option {
+  background-color: #fff !important;
+  color: #0f172a !important;
+}
+
+/* ── Glassmorphism cards (inline-styled panels) ──────────────────── */
+/* Any element whose inline background contains rgba(255,255,255,0.04)
+   is a dark-mode glass card. We re-target it via a utility class.   */
+.light-mode .glass-card,
+.light-mode .rounded-2xl[style*="rgba(255,255,255,0.04)"],
+.light-mode .rounded-xl[style*="rgba(255,255,255,0.04)"],
+.light-mode .rounded-2xl[style*="rgba(255,255,255,0.06)"],
+.light-mode .rounded-xl[style*="rgba(255,255,255,0.06)"] {
+  background: rgba(255,255,255,0.82) !important;
+  border-color: rgba(0,0,0,0.08) !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+
+/* ── Inline-styled borders (glass borders use rgba white) ─────────── */
+.light-mode [style*="border: 1px solid rgba(255,255,255,0.08)"],
+.light-mode [style*="border:1px solid rgba(255,255,255,0.08)"],
+.light-mode [style*="border: 1px solid rgba(255,255,255,0.07)"],
+.light-mode [style*="border:1px solid rgba(255,255,255,0.07)"] {
+  border-color: rgba(0,0,0,0.08) !important;
+}
+
+/* ── Status / info pill with dark inline BGs ─────────────────────── */
+/* Whistleblower / anonymous toggle purple card */
+.light-mode [style*="rgba(168,85,247,0.06)"] {
+  background: rgba(168,85,247,0.08) !important;
+}
+
+/* ── Table rows in dark glassmorphism portals ────────────────────── */
+.light-mode [style*="rgba(255,255,255,0.03)"],
+.light-mode [style*="rgba(255,255,255,0.02)"] {
+  background: rgba(0,0,0,0.02) !important;
+}
+.light-mode [style*="rgba(255,255,255,0.05)"] {
+  background: rgba(0,0,0,0.03) !important;
+}
+
+/* ── Sidebar / nav item hover in light mode ──────────────────────── */
+.light-mode .group:hover .group-hover\:text-slate-300 {
+  color: #1e293b !important;
+}
+
+/* ── Topnav inline BG ────────────────────────────────────────────── */
+.light-mode header[style*="rgba(18,27,48"] {
+  background: var(--theme-topnav-bg) !important;
+  border-bottom-color: rgba(0,0,0,0.08) !important;
+}
+
+/* ── Input placeholder: already handled via .cda-input             ── */
+/* Ensure standalone <textarea> / <input> not using .cda-input       */
+.light-mode input:not(.cda-input),
+.light-mode textarea:not(.cda-input) {
+  color: var(--theme-text);
+}
+.light-mode input::placeholder,
+.light-mode textarea::placeholder {
+  color: var(--theme-text-muted) !important;
+}
+
+
+/* ── Auth/login pages ────────────────────────────────────────────── */
+.light-mode .min-h-screen[style*="var(--color-surface-900)"] {
+  background: var(--theme-bg) !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+   LIGHT MODE — VISUAL CONTRAST AUDIT  (Phase 2)
+   All rules are scoped inside .light-mode so dark mode remains
+   100% untouched. Uses !important only where inline styles or
+   Tailwind utility specificity would otherwise win.
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── 1. Form Containers & Drag-and-Drop Dropzones ───────────────── */
+/* Dashed file-upload / dropzone: crisp, visible slate-400 border    */
+.light-mode .border-dashed {
+  border-color: #94a3b8 !important;
+  background: rgba(255, 255, 255, 0.92) !important;
+}
+/* Drag-over active state: brand blue */
+.light-mode .border-dashed[style*="var(--color-brand-500)"] {
+  border-color: #1e56b8 !important;
+  background: rgba(30, 86, 184, 0.06) !important;
+}
+/* File list items (uploaded file rows) */
+.light-mode li[style*="rgba(255,255,255,0.05)"],
+.light-mode li[style*="rgba(255,255,255,0.04)"] {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+/* ── 2. Interactive Alert Panels & Whistleblower Block ──────────── */
+/* Purple-tinted Whistleblower / Anonymous toggle container */
+.light-mode [style*="rgba(168,85,247,0.06)"],
+.light-mode [style*="rgba(168,85,247,0.08)"] {
+  background: rgba(99, 102, 241, 0.05) !important;
+  border: 1px solid rgba(99, 102, 241, 0.22) !important;
+  box-shadow: 0 1px 4px rgba(99, 102, 241, 0.07);
+}
+/* Green auto-routing pill */
+.light-mode [style*="rgba(34,197,94,0.1)"] {
+  background: rgba(34, 197, 94, 0.08) !important;
+  border-color: rgba(34, 197, 94, 0.28) !important;
+}
+/* Orange "resolving department" pill */
+.light-mode [style*="rgba(245,158,11,0.08)"] {
+  background: rgba(245, 158, 11, 0.07) !important;
+  border-color: rgba(245, 158, 11, 0.26) !important;
+}
+/* Blue brand info panels */
+.light-mode [style*="rgba(58,110,232,0.1)"] {
+  background: rgba(30, 86, 184, 0.06) !important;
+  border-color: rgba(30, 86, 184, 0.18) !important;
+}
+/* Purple anonymous badge chip */
+.light-mode [style*="rgba(168,85,247,0.15)"] {
+  background: rgba(168, 85, 247, 0.12) !important;
+  border: 1px solid rgba(168, 85, 247, 0.25) !important;
+}
+
+/* ── 3. Micro-Toggles, Circular Buttons & Unselected Radio Nodes ── */
+/* Inactive toggle track: replace near-invisible dark rgba with slate-300 */
+.light-mode button[style*="rgba(255,255,255,0.12)"] {
+  background: #cbd5e1 !important;
+  border: 1.5px solid #94a3b8 !important;
+}
+.light-mode button[style*="rgba(255,255,255,0.12)"] > span {
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.22) !important;
+}
+/* Active purple toggle — keep colour, add subtle border */
+.light-mode button[style*="#a855f7"] {
+  border: 1.5px solid rgba(168, 85, 247, 0.5) !important;
+}
+/* Small expand/chevron circle buttons in dept rows */
+.light-mode button[style*="rgba(255,255,255,0.06)"][class*="rounded-md"],
+.light-mode button[style*="rgba(255,255,255,0.06)"][class*="rounded-xl"],
+.light-mode button[style*="rgba(255,255,255,0.06)"][class*="rounded-lg"] {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+}
+
+/* ── 4. Layout Action Footers & Button Boxes ─────────────────────── */
+/* Cancel / secondary buttons with semi-transparent dark bg */
+.light-mode button[style*="rgba(255,255,255,0.06)"] {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+.light-mode button[style*="rgba(255,255,255,0.06)"]:hover {
+  background: #f8fafc !important;
+  border-color: #94a3b8 !important;
+}
+/* Inactive/disabled state buttons */
+.light-mode button[style*="rgba(255,255,255,0.05)"] {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #94a3b8 !important;
+}
+/* Primary CTA — enforce institutional brand blue */
+.light-mode button[style*="linear-gradient(135deg,var(--color-brand-600)"] {
+  background: linear-gradient(135deg, #1e56b8, #2563eb) !important;
+  box-shadow: 0 4px 14px rgba(30, 86, 184, 0.25), 0 1px 3px rgba(30, 86, 184, 0.12) !important;
+  color: #ffffff !important;
+}
+/* Tab switcher container */
+.light-mode div[style*="rgba(255,255,255,0.04)"][style*="border: 1px solid rgba(255,255,255,0.08)"],
+.light-mode div[style*="rgba(255,255,255,0.04)"][style*="border:1px solid rgba(255,255,255,0.08)"] {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+/* Active tab pill in tab switcher */
+.light-mode button[style*="rgba(58,110,232,0.2)"][style*="rgba(58,110,232,0.35)"] {
+  background: rgba(30, 86, 184, 0.1) !important;
+  border-color: rgba(30, 86, 184, 0.28) !important;
+}
+
+/* ── 5. Table & List Row Partition Grid Lines ────────────────────── */
+/* Table rows: swap near-invisible rgba white separators → slate-100  */
+.light-mode tr[style*="rgba(255,255,255,0.04)"],
+.light-mode tr[style*="rgba(255,255,255,0.07)"],
+.light-mode tr[style*="rgba(255,255,255,0.06)"] {
+  border-bottom-color: #f1f5f9 !important;
+}
+/* Table header bottom border */
+.light-mode thead tr[style*="rgba(255,255,255"] {
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+/* Table container panel */
+.light-mode .rounded-2xl[style*="rgba(255,255,255,0.08)"],
+.light-mode .rounded-2xl[style*="rgba(255, 255, 255, 0.08)"] {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+/* Table footer count bar */
+.light-mode [style*="borderTop: '1px solid rgba(255,255,255,0.05)'"],
+.light-mode div[style*="rgba(255,255,255,0.05)"] {
+  border-top-color: #e2e8f0 !important;
+  background: #fafafa !important;
+}
+/* Department list rows */
+.light-mode div[style*="rgba(255,255,255,0.07)"][style*="rgba(255,255,255,0.04)"] {
+  background: #ffffff !important;
+  border: 1px solid #e2e8f0 !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+/* Category expand panel top separator */
+.light-mode div[style*="rgba(255,255,255,0.06)"][style*="borderTop"] {
+  border-top-color: #f1f5f9 !important;
+}
+/* BPS grade and other chips with translucent dark bg */
+.light-mode span[style*="rgba(255,255,255,0.07)"] {
+  background: #f1f5f9 !important;
+  border: 1px solid #e2e8f0 !important;
+  color: #475569 !important;
+}
+/* Skeleton pulse bars: visible on white background */
+.light-mode .animate-pulse[style*="rgba(255,255,255,0.06)"],
+.light-mode .animate-pulse[style*="rgba(255,255,255,0.05)"],
+.light-mode .animate-pulse[style*="rgba(255,255,255,0.08)"] {
+  background: #e2e8f0 !important;
+}
+
+/* ── Bonus: Description & Comment blocks in dark modal style ─────── */
+.light-mode div[style*="rgba(255,255,255,0.04)"][style*="rgba(255,255,255,0.06)"] {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+
+/* ══════════════════════════════════════════════════════════════════
+
+   PRINT STYLES — SRS-78, SRS-79, SRS-80
+   PrintResolutionSummary component layout.
+   ALL web artifacts (sidebar, topnav, action buttons) are hidden.
+   The .print-only container is hidden on screen and visible in print.
+═══════════════════════════════════════════════════════════════════ */
+
+/* ── Screen: hide print container ────────────────────────────── */
+.print-only { display: none; }
+
+@media print {
+  /* ── 1. Hide the entire app shell ────────────────────────────
+   * Target #root directly (the Vite/React mount point).
+   * The PrintResolutionSummary portal renders as a direct sibling
+   * of #root via document.body — it is NOT inside #root and is
+   * therefore completely unaffected by this rule.
+   */
+  #root { display: none !important; }
+
+  /* The print portal is the ONLY visible element */
+  .print-only { display: block !important; }
+
+  /* Extra safety: hide any floating toasts / modals injected into body */
+  [data-sonner-toaster],
+  [data-radix-popper-content-wrapper] { display: none !important; }
+
+  /* ── 1b. CRITICAL: Kill the dark body/html background ─────────
+   * The app body has background-color: var(--theme-bg) = #0d1424.
+   * Even though #root is display:none, the body element itself still
+   * paints its background behind our portal, producing the black block.
+   * Override every surface: html, body, AND all CSS custom properties.
+   */
+  html,
+  body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    /* Kill the design token variables that carry dark colors */
+    --theme-bg:           #ffffff !important;
+    --theme-surface:      #ffffff !important;
+    --theme-card:         #ffffff !important;
+    --theme-card-hover:   #ffffff !important;
+    --theme-border:       #e2e8f0 !important;
+    --theme-text:         #0f172a !important;
+    --theme-text-muted:   #475569 !important;
+    --theme-input-bg:     #ffffff !important;
+    --theme-input-border: #e2e8f0 !important;
+    --color-surface-900:  #ffffff !important;
+    --color-surface-800:  #ffffff !important;
+    --color-surface-700:  #ffffff !important;
+  }
+
+  /* ── 1c. Enforce white canvas on the portal container itself ──
+   * Belt-and-suspenders: even if something bleeds through, the
+   * .print-only wrapper and .print-page both declare white.
+   */
+  .print-only {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #0f172a !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+
+  /* ── 2. Page setup ──────────────────────────────────────────── */
+  @page {
+    size: A4 portrait;
+    margin: 18mm 20mm 18mm 20mm;
+    background: #ffffff;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    box-sizing: border-box;
+  }
+
+  /* ── 3. Page wrapper ────────────────────────────────────────── */
+  .print-page {
+    display: block;
+    width: 100%;
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 10pt;
+    color: #0f172a;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    line-height: 1.5;
+  }
+
+
+  /* ── 4. HEADER ──────────────────────────────────────────────── */
+  .print-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2.5px solid #1e3a8a;
+    margin-bottom: 18px;
+  }
+
+  .print-emblem {
+    flex-shrink: 0;
+    width: 70px;
+    height: 70px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .print-emblem-ring {
+    width: 64px;
+    height: 64px;
+    border: 3px solid #1e3a8a;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff6ff;
+  }
+  .print-emblem-text {
+    font-family: 'Arial', sans-serif;
+    font-size: 13pt;
+    font-weight: 900;
+    color: #1e3a8a;
+    letter-spacing: 0.05em;
+  }
+
+  .print-header-text {
+    flex: 1;
+    text-align: center;
+  }
+  .print-org-name {
+    font-size: 13pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #1e3a8a;
+    margin: 0 0 2px;
+    text-transform: uppercase;
+  }
+  .print-org-sub {
+    font-size: 8.5pt;
+    color: #475569;
+    margin: 0 0 6px;
+    letter-spacing: 0.04em;
+  }
+  .print-title-rule {
+    height: 1px;
+    background: #cbd5e1;
+    margin: 6px auto;
+    width: 80%;
+  }
+  .print-doc-title {
+    font-size: 14pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 4px 0 2px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .print-doc-sub {
+    font-size: 8pt;
+    color: #64748b;
+    margin: 0;
+    font-style: italic;
+  }
+
+  .print-meta-box {
+    flex-shrink: 0;
+    width: 140px;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 8.5pt;
+    background: #f8fafc;
+  }
+  .print-meta-row {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 5px;
+  }
+  .print-meta-row:last-child { margin-bottom: 0; }
+  .print-meta-label {
+    font-weight: 700;
+    color: #475569;
+    font-size: 7.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .print-meta-value { color: #0f172a; font-weight: 600; }
+  .print-status-resolved { color: #15803d; font-weight: 700; }
+
+  /* ── 5. SECTIONS ────────────────────────────────────────────── */
+  .print-section {
+    margin-bottom: 18px;
+    page-break-inside: avoid;
+  }
+  .print-section-title {
+    font-size: 9pt;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #1e3a8a;
+    border-bottom: 1.5px solid #1e3a8a;
+    padding-bottom: 3px;
+    margin-bottom: 8px;
+  }
+  .print-section-note {
+    font-size: 8pt;
+    color: #64748b;
+    font-style: italic;
+    margin: 0 0 8px;
+  }
+
+  /* ── 6. GRIEVANCE DOSSIER GRID ──────────────────────────────── */
+  .print-grid {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+  }
+  .print-grid td {
+    border: 1px solid #cbd5e1;
+    padding: 6px 10px;
+    vertical-align: top;
+  }
+  .print-grid-label {
+    width: 22%;
+    font-weight: 700;
+    color: #334155;
+    background: #f1f5f9;
+    font-size: 8.5pt;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .print-grid-value { color: #0f172a; font-weight: 500; }
+  .print-grid-subtext {
+    display: block;
+    font-size: 7.5pt;
+    color: #64748b;
+    margin-top: 2px;
+    font-style: italic;
+  }
+  .print-anonymous { color: #7c3aed; font-weight: 700; }
+
+  /* ── 7. GRIEVANCE SUBJECT ───────────────────────────────────── */
+  .print-complaint-title {
+    font-size: 11pt;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0 0 6px;
+  }
+  .print-complaint-desc {
+    font-size: 9pt;
+    color: #334155;
+    line-height: 1.6;
+    margin: 0;
+    white-space: pre-wrap;
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 3px;
+    background: #f8fafc;
+  }
+
+  /* ── 8. RESOLUTION OUTCOME ──────────────────────────────────── */
+  .print-resolution-box {
+    border-left: 4px solid #15803d;
+    background: #f0fdf4;
+    padding: 10px 14px;
+    border-radius: 0 4px 4px 0;
+    margin-bottom: 8px;
+  }
+  .print-resolution-text {
+    font-size: 9.5pt;
+    color: #0f172a;
+    margin: 0;
+    line-height: 1.6;
+  }
+  .print-feedback-box {
+    border: 1px solid #e2e8f0;
+    padding: 8px 12px;
+    border-radius: 3px;
+    background: #fefce8;
+    font-size: 9pt;
+  }
+  .print-feedback-label { font-weight: 700; color: #334155; margin-right: 8px; }
+  .print-feedback-stars { color: #d97706; font-size: 11pt; margin-right: 6px; }
+  .print-feedback-score { font-weight: 700; color: #0f172a; }
+  .print-feedback-comment {
+    font-size: 8.5pt;
+    color: #475569;
+    font-style: italic;
+    margin: 4px 0 0;
+  }
+
+  /* ── 9. AUDIT TRAIL TABLE ───────────────────────────────────── */
+  .print-audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 8.5pt;
+    page-break-inside: auto;
+  }
+  .print-audit-table thead { display: table-header-group; }
+  .print-audit-th {
+    background: #1e3a8a;
+    color: #fff;
+    font-size: 8pt;
+    font-weight: 700;
+    text-align: left;
+    padding: 6px 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border: 1px solid #1e3a8a;
+  }
+  .print-audit-td {
+    border: 1px solid #cbd5e1;
+    padding: 5px 8px;
+    vertical-align: top;
+    color: #0f172a;
+  }
+  .print-audit-row-even { background: #fff; }
+  .print-audit-row-odd  { background: #f8fafc; }
+  .print-audit-num  { width: 4%; text-align: center; font-weight: 700; color: #475569; }
+  .print-audit-time { width: 22%; font-family: 'Courier New', monospace; font-size: 7.5pt; color: #334155; white-space: nowrap; }
+  .print-audit-action { font-weight: 700; color: #1e3a8a; width: 22%; }
+  .print-audit-note   { color: #475569; font-size: 8pt; }
+
+  /* ── 10. SIGN-OFF BLOCK ─────────────────────────────────────── */
+  .print-signoff-section { margin-top: 20px; }
+  .print-signoff-grid {
+    display: flex;
+    gap: 24px;
+    margin-top: 24px;
+    margin-bottom: 20px;
+  }
+  .print-signoff-block {
+    flex: 1;
+    text-align: center;
+    padding: 0 8px;
+  }
+  .print-signoff-line {
+    width: 100%;
+    height: 1.5px;
+    background: #334155;
+    margin-bottom: 6px;
+  }
+  .print-signoff-name   { font-size: 9pt;  font-weight: 700; color: #0f172a; margin: 0 0 2px; }
+  .print-signoff-role   { font-size: 8pt;  color: #475569;   margin: 0 0 1px; font-style: italic; }
+  .print-signoff-dept   { font-size: 8pt;  color: #64748b;   margin: 0 0 8px; }
+  .print-signoff-date   { font-size: 8pt;  color: #334155;   margin: 0; }
+
+  .print-official-seal {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: -40px;
+  }
+  .print-seal-circle {
+    width: 70px;
+    height: 70px;
+    border: 2px dashed #94a3b8;
+    border-radius: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .print-seal-text {
+    font-size: 7pt;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  /* ── 11. FOOTER ─────────────────────────────────────────────── */
+  .print-footer { margin-top: 16px; font-size: 7.5pt; color: #64748b; }
+  .print-footer-rule { height: 1.5px; background: #1e3a8a; margin-bottom: 6px; }
+  .print-footer-row {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .print-footer-disclaimer {
+    text-align: center;
+    font-style: italic;
+    color: #94a3b8;
+    margin: 0;
+    line-height: 1.4;
+  }
+}
+
