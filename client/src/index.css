@@ -66,7 +66,7 @@
   --theme-input-border:rgba(255,255,255,0.12);
 
   /* Misc */
-  --theme-overlay:     rgba(0,0,0,0.7);
+  --theme-overlay:     rgba(15,23,42,0.6);
   --theme-topnav-bg:   rgba(18,27,48,0.85);
 }
 
@@ -79,8 +79,8 @@
   --theme-card-hover:  rgba(255,255,255,0.90);
 
   /* Borders */
-  --theme-border:      rgba(0,0,0,0.09);
-  --theme-border-soft: rgba(0,0,0,0.05);
+  --theme-border:      rgba(0,0,0,0.15);
+  --theme-border-soft: rgba(0,0,0,0.08);
 
   /* Text */
   --theme-text:        #0f172a;
@@ -92,7 +92,7 @@
   --theme-input-border: #e2e8f0;   /* slate-200 */
 
   /* Misc */
-  --theme-overlay:     rgba(0,0,0,0.5);
+  --theme-overlay:     rgba(255,255,255,0.4);
   --theme-topnav-bg:   rgba(255,255,255,0.88);
 }
 

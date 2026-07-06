@@ -1,7 +1,7 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import DashboardLayout from '../../components/layout/DashboardLayout';
-import { getAllUsers, updateUserStatus } from '../../api/adminApi';
+import { getAllUsers, updateUserStatus, updateUserIdentity } from '../../api/adminApi';
 
 /* ── Status Badge ─────────────────────────────────────────────── */
 function Badge({ status }) {
@@ -23,13 +23,187 @@ function Badge({ status }) {
 /* ── Skeleton row ─────────────────────────────────────────────── */
 const SkeletonRow = () => (
   <tr>
-    {[160,120,120,80,90,130].map((w,i) => (
+    {[160,120,120,80,90,90,130].map((w,i) => (
       <td key={i} className="px-5 py-4">
         <div className="h-4 rounded-lg animate-pulse" style={{ width:w, background:'rgba(255,255,255,0.06)'}}/>
       </td>
     ))}
   </tr>
 );
+
+/* ── Edit Identity Modal ──────────────────────────────────────── */
+function EditModal({ user, onClose, onSaved }) {
+  const [form, setForm] = useState({
+    fullName:   user.fullName   || '',
+    email:      user.email      || '',
+    employeeId: user.employeeId || '',
+  });
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = 'unset'; };
+  }, []);
+
+  const set = (field) => (e) => setForm(f => ({ ...f, [field]: e.target.value }));
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    const updates = {};
+    if (form.fullName.trim()   !== user.fullName)   updates.fullName   = form.fullName.trim();
+    if (form.email.trim()      !== user.email)       updates.email      = form.email.trim();
+    if (form.employeeId.trim() !== user.employeeId)  updates.employeeId = form.employeeId.trim();
+    if (Object.keys(updates).length === 0) { toast('No changes detected.'); return; }
+    setSaving(true);
+    try {
+      const res = await updateUserIdentity(user._id, updates);
+      toast.success('User identity updated successfully.');
+      onSaved(res.data.data.user);
+      onClose();
+    } catch (err) {
+      toast.error(err?.response?.data?.message || 'Update failed.');
+    } finally { setSaving(false); }
+  };
+
+  const FIELDS = [
+    {
+      field: 'fullName', label: 'Full Name', type: 'text',
+      placeholder: 'Muhammad Ali Khan',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+        </svg>
+      ),
+    },
+    {
+      field: 'email', label: 'Email Address', type: 'email',
+      placeholder: 'employee@cda.gov.pk',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+        </svg>
+      ),
+    },
+    {
+      field: 'employeeId', label: 'Employee ID', type: 'text',
+      placeholder: 'CDA-2026-001',
+      icon: (
+        <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0"/>
+        </svg>
+      ),
+    },
+  ];
+
+  return (
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center p-4"
+      style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)' }}
+      onClick={(e) => e.target === e.currentTarget && onClose()}
+    >
+      <div
+        className="w-full max-w-[440px] rounded-2xl overflow-hidden shadow-2xl theme-surface"
+        style={{
+          background: 'var(--theme-surface)',
+          border: '1px solid var(--theme-border)',
+          boxShadow: '0 24px 64px rgba(0,0,0,0.2)',
+        }}
+      >
+        {/* Gradient accent bar */}
+        <div style={{ height: 3, background: 'linear-gradient(90deg,#3a6ee8,#6ea8fe,#3a6ee8)', backgroundSize: '200% 100%' }}/>
+
+        {/* Header */}
+        <div className="px-6 pt-5 pb-4 flex items-center justify-between"
+          style={{ borderBottom: '1px solid var(--theme-border)' }}>
+          <div className="flex items-center gap-3">
+            {/* Avatar */}
+            <div
+              className="w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold shrink-0"
+              style={{ background: 'rgba(58,110,232,0.15)', color: 'var(--color-brand-500)', border: '1px solid rgba(58,110,232,0.3)' }}
+            >
+              {user.fullName?.charAt(0)?.toUpperCase() || '?'}
+            </div>
+            <div>
+              <h2 className="text-sm font-bold leading-tight" style={{ color: 'var(--theme-text)' }}>Edit Employee Identity</h2>
+              <p className="text-xs mt-0.5" style={{ color: 'var(--theme-text-muted)' }}>
+                {user.employeeId} &middot; {user.department}
+              </p>
+            </div>
+          </div>
+          {/* Close */}
+          <button
+            type="button" onClick={onClose}
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-sm transition-all"
+            style={{ background: 'var(--theme-card)', color: 'var(--theme-text-muted)', border: '1px solid var(--theme-border)' }}
+            onMouseEnter={e => { e.currentTarget.style.background = 'rgba(239,68,68,0.12)'; e.currentTarget.style.color = '#ef4444'; e.currentTarget.style.borderColor = 'rgba(239,68,68,0.2)' }}
+            onMouseLeave={e => { e.currentTarget.style.background = 'var(--theme-card)'; e.currentTarget.style.color = 'var(--theme-text-muted)'; e.currentTarget.style.borderColor = 'var(--theme-border)' }}
+          >✕</button>
+        </div>
+
+        {/* Form */}
+        <form onSubmit={handleSave} className="px-6 py-5 space-y-4 overflow-visible">
+          {FIELDS.map(({ field, label, type, placeholder, icon }) => (
+            <div key={field}>
+              <label className="flex items-center gap-1.5 text-xs font-semibold mb-2" style={{ color: 'var(--theme-text-muted)' }}>
+                <span style={{ color: 'var(--color-brand-500)' }}>{icon}</span>
+                {label}
+              </label>
+              <input
+                type={type}
+                value={form[field]}
+                onChange={set(field)}
+                placeholder={placeholder}
+                required
+                className="cda-input"
+              />
+            </div>
+          ))}
+
+          {/* Warning note */}
+          <div className="flex items-start gap-2.5 rounded-xl px-4 py-3 mt-1"
+            style={{ background: 'rgba(234,179,8,0.07)', border: '1px solid rgba(234,179,8,0.18)' }}>
+            <svg className="w-4 h-4 shrink-0 mt-0.5" style={{ color: '#ca8a04' }} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            </svg>
+            <p className="text-xs leading-relaxed" style={{ color: '#a16207' }}>
+              These are identity-critical fields. Changes take effect immediately and may affect the employee's login credentials.
+            </p>
+          </div>
+
+          {/* Action bar */}
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button" onClick={onClose}
+              className="px-5 py-2.5 rounded-xl text-sm font-semibold transition-all"
+              style={{ background: 'var(--theme-card)', color: 'var(--theme-text-muted)', border: '1px solid var(--theme-border)' }}
+              onMouseEnter={e => e.currentTarget.style.background = 'var(--theme-card-hover)'}
+              onMouseLeave={e => e.currentTarget.style.background = 'var(--theme-card)'}
+            >Cancel</button>
+            <button
+              type="submit" disabled={saving}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-bold transition-all"
+              style={{
+                background: saving ? 'rgba(58,110,232,0.4)' : 'linear-gradient(135deg,#2d5fd4,#3a6ee8)',
+                color: '#fff',
+                boxShadow: saving ? 'none' : '0 4px 20px rgba(58,110,232,0.4)',
+                border: '1px solid rgba(110,168,254,0.2)',
+                cursor: saving ? 'not-allowed' : 'pointer',
+              }}
+              onMouseEnter={e => { if (!saving) e.currentTarget.style.boxShadow = '0 6px 28px rgba(58,110,232,0.55)'; }}
+              onMouseLeave={e => { if (!saving) e.currentTarget.style.boxShadow = '0 4px 20px rgba(58,110,232,0.4)'; }}
+            >
+              {saving
+                ? <><span className="spinner" style={{ width: 13, height: 13 }}/>Saving…</>
+                : <><svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7"/></svg>Save Changes</>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
+
 
 /* ══════════════════════════════════════════════════════════════
    ManageUsers — Employee Management Page
@@ -40,6 +214,7 @@ export default function ManageUsers() {
   const [search, setSearch]       = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [actionId, setActionId]   = useState(null);
+  const [editTarget, setEditTarget] = useState(null);
 
   /* ── Fetch ────────────────────────────────────────────────── */
   const fetchEmployees = useCallback(async () => {
@@ -83,11 +258,19 @@ export default function ManageUsers() {
     } finally { setActionId(null); }
   };
 
+  const handleSaved = (updatedUser) => {
+    setEmployees(e => e.map(u => u._id === updatedUser._id ? { ...u, ...updatedUser } : u));
+  };
+
   const activeCount  = employees.filter(e => e.accountStatus === 'Active').length;
   const blockedCount = employees.filter(e => e.accountStatus === 'Blocked').length;
 
   return (
     <DashboardLayout>
+      {editTarget && (
+        <EditModal user={editTarget} onClose={() => setEditTarget(null)} onSaved={handleSaved} />
+      )}
+
       <div className="space-y-6 fade-in-up">
 
         {/* Header */}
@@ -151,7 +334,7 @@ export default function ManageUsers() {
             <table className="w-full text-sm">
               <thead>
                 <tr style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
-                  {['Name','Employee ID','Department','BPS Grade','Status','Action'].map(h => (
+                  {['Name','Employee ID','Department','BPS Grade','Status','Edit','Block'].map(h => (
                     <th key={h} className="text-left px-5 py-4 text-xs font-semibold uppercase tracking-wider"
                       style={{ color:'#475569' }}>{h}</th>
                   ))}
@@ -163,7 +346,7 @@ export default function ManageUsers() {
                   : employees.length === 0
                   ? (
                     <tr>
-                      <td colSpan={6} className="text-center py-16">
+                      <td colSpan={7} className="text-center py-16">
                         <div className="flex flex-col items-center gap-3">
                           <svg className="w-12 h-12" style={{ color:'#1e3170' }} fill="none" stroke="currentColor" strokeWidth={1.2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
@@ -203,7 +386,6 @@ export default function ManageUsers() {
                         {user.employeeId}
                       </td>
 
-                      {/* Department */}
                       <td className="px-5 py-4">
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-lg"
                           style={{ background:'rgba(58,110,232,0.12)', color:'var(--color-brand-300)', border:'1px solid rgba(58,110,232,0.2)' }}>
@@ -211,7 +393,6 @@ export default function ManageUsers() {
                         </span>
                       </td>
 
-                      {/* BPS Grade */}
                       <td className="px-5 py-4">
                         <span className="text-xs font-semibold px-2 py-1 rounded-lg"
                           style={{ background:'rgba(255,255,255,0.07)', color:'#94a3b8' }}>
@@ -219,10 +400,18 @@ export default function ManageUsers() {
                         </span>
                       </td>
 
-                      {/* Status */}
                       <td className="px-5 py-4"><Badge status={user.accountStatus}/></td>
 
-                      {/* Action */}
+                      <td className="px-5 py-4">
+                        <button onClick={() => setEditTarget(user)}
+                           className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
+                           style={{ background:'rgba(58,110,232,0.1)', color:'var(--color-brand-300)', border:'1px solid rgba(58,110,232,0.22)' }}
+                           onMouseEnter={e => e.currentTarget.style.background='rgba(58,110,232,0.22)'}
+                           onMouseLeave={e => e.currentTarget.style.background='rgba(58,110,232,0.1)'}>
+                           ✏ Edit
+                        </button>
+                      </td>
+
                       <td className="px-5 py-4">
                         {user.accountStatus === 'Blocked' ? (
                           <button onClick={() => toggleStatus(user)} disabled={actionId===user._id}

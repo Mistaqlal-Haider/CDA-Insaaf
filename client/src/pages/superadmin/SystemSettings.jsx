@@ -400,9 +400,6 @@ function DepartmentsTab() {
 function SecurityTab() {
   const { user, setUser } = useAuthStore();
 
-  // Profile (read-only display — backend only allows contactNumber edits)
-  const [contact, setContact]   = useState('');
-  const [savingP, setSavingP]   = useState(false);
   const [profileLoading, setPL] = useState(true);
 
   // Password
@@ -444,7 +441,7 @@ function SecurityTab() {
     finally { setSavingPw(false); }
   };
 
-  const PwInput = ({ field, label, showKey }) => (
+  const renderPwInput = (field, label, showKey) => (
     <div>
       <label className="block text-sm font-semibold mb-1.5 text-white">{label} <span style={{ color:'#ef4444' }}>*</span></label>
       <div className="relative">
@@ -497,8 +494,8 @@ function SecurityTab() {
       {/* Change Password */}
       <Section title="Change Password" sub="Current password required for verification.">
         <form onSubmit={handlePasswordSave} className="space-y-4" noValidate>
-          <PwInput field="currentPassword"  label="Current Password"  showKey="cur"/>
-          <PwInput field="newPassword"      label="New Password"      showKey="new"/>
+          {renderPwInput('currentPassword', 'Current Password', 'cur')}
+          {renderPwInput('newPassword', 'New Password', 'new')}
 
           {/* Strength meter + requirements */}
           {pwForm.newPassword && (
@@ -531,7 +528,7 @@ function SecurityTab() {
             </div>
           )}
 
-          <PwInput field="confirmPassword"  label="Confirm New Password" showKey="con"/>
+          {renderPwInput('confirmPassword', 'Confirm New Password', 'con')}
           {pwErrors.confirm && <p className="text-xs -mt-2" style={{ color:'#ef4444' }}>{pwErrors.confirm}</p>}
           {pwForm.confirmPassword && !pwErrors.confirm && pwForm.newPassword && (
             <p className="text-xs -mt-2" style={{ color:'#22c55e' }}>✓ Passwords match</p>

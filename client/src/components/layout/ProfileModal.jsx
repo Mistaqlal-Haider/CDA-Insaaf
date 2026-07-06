@@ -101,6 +101,7 @@ export default function ProfileModal({ onClose, initialTab = 'profile' }) {
       try {
         const res = await getMyProfile();
         setContact(res.data.data.user.contactNumber || '');
+        if (updateUser) updateUser(res.data.data.user);
       } catch { /* silent */ }
       finally { setProfileLoad(false); }
     })();

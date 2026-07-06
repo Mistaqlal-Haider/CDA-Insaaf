@@ -234,21 +234,21 @@ export default function RegisterPage() {
               </div>
 
               {/* ── Full Name ──────────────────────────────────── */}
-              <Field label="Full Name" error={errs.fullName}>
+              <Field label={<>Full Name <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.fullName}>
                 <InputIcon icon={iconPaths.user} placeholder="Muhammad Ali Khan" value={form.fullName} onChange={set('fullName')} error={errs.fullName} />
               </Field>
 
               {/* ── Email ─────────────────────────────────────── */}
-              <Field label="Official CDA Email" error={errs.email}>
+              <Field label={<>Official CDA Email <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.email}>
                 <InputIcon icon={iconPaths.mail} type="email" placeholder="you@cda.gov.pk" value={form.email} onChange={set('email')} error={errs.email} />
               </Field>
 
               {/* ── Employee ID + BPS Grade ────────────────────── */}
               <div className="grid grid-cols-2 gap-4">
-                <Field label="Employee ID" error={errs.employeeId}>
+                <Field label={<>Employee ID <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.employeeId}>
                   <InputIcon icon={iconPaths.id} placeholder="CDA-2026-001" value={form.employeeId} onChange={set('employeeId')} error={errs.employeeId} />
                 </Field>
-                <Field label="BPS Grade" error={errs.bpsGrade}>
+                <Field label={<>BPS Grade <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.bpsGrade}>
                   <div className="relative">
                     <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:'#475569' }}><Icon d={iconPaths.grade}/></span>
                     <select value={form.bpsGrade} onChange={set('bpsGrade')}
@@ -262,7 +262,7 @@ export default function RegisterPage() {
               </div>
 
               {/* ── Department ─────────────────────────────────── */}
-              <Field label="Department" error={errs.department}>
+              <Field label={<>Department <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.department}>
                 <div className="relative">
                   <span className="absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" style={{ color:'#475569' }}><Icon d={iconPaths.dept}/></span>
                   <select value={form.department} onChange={set('department')}
@@ -280,7 +280,7 @@ export default function RegisterPage() {
               </Field>
 
               {/* ── Password ───────────────────────────────────── */}
-              <Field label="Password" error={errs.password}>
+              <Field label={<>Password <span className="text-red-500 font-bold ml-1 inline-block">*</span></>} error={errs.password}>
                 <InputIcon icon={iconPaths.lock} type="password" placeholder="Min. 8 characters" value={form.password} onChange={set('password')} error={errs.password} />
               </Field>
 

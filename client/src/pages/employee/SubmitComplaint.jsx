@@ -354,7 +354,7 @@ export default function SubmitComplaint() {
                 type="button"
                 onClick={() => set('isPrivate', !form.isPrivate)}
                 className="w-10 h-6 rounded-full shrink-0 relative transition-all mt-0.5"
-                style={{ background: form.isPrivate ? '#a855f7' : 'rgba(255,255,255,0.12)' }}>
+                style={{ background: form.isPrivate ? '#a855f7' : 'var(--theme-input-border)' }}>
                 <span className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-transform shadow-sm"
                   style={{ transform: form.isPrivate ? 'translateX(16px)' : 'translateX(0)' }}/>
               </button>

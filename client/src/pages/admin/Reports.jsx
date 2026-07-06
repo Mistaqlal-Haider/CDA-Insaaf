@@ -55,10 +55,10 @@ function DonutChart({ segments }) {
     <div className="flex flex-col items-center gap-5">
       <div className="relative w-36 h-36 rounded-full shrink-0"
         style={{ background:`conic-gradient(${gradient})` }}>
-        <div className="absolute inset-[20%] rounded-full flex flex-col items-center justify-center"
-          style={{ background:'var(--color-surface-800)' }}>
-          <p className="text-2xl font-extrabold text-white leading-none">{total}</p>
-          <p className="text-xs" style={{ color:'#475569' }}>total</p>
+        <div className="absolute inset-[20%] rounded-full flex flex-col items-center justify-center shadow-inner"
+          style={{ background:'var(--theme-bg)' }}>
+          <p className="text-2xl font-extrabold leading-none" style={{ color:'var(--theme-text)' }}>{total}</p>
+          <p className="text-xs mt-1" style={{ color:'var(--theme-text-muted)' }}>total</p>
         </div>
       </div>
       <div className="w-full space-y-2">
@@ -98,8 +98,8 @@ function BarChart({ bars, loading }) {
           const isCurrentMonth = b.isCurrent;
           return (
             <div key={b.label} className="flex-1 flex flex-col items-center gap-1.5 group">
-              <span className="text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity"
-                style={{ color:'var(--color-brand-400)' }}>{b.value}</span>
+              <span className="text-xs font-bold mb-1"
+                style={{ color: b.value > 0 ? 'var(--color-brand-400)' : '#64748b' }}>{b.value}</span>
               <div className="w-full rounded-t-lg transition-all duration-300 relative"
                 style={{
                   height:`${h}%`,
@@ -330,7 +330,9 @@ export default function AdminReports() {
           style={{ border:'1px solid rgba(255,255,255,0.08)', background:'rgba(255,255,255,0.04)' }}>
           <div className="mb-5">
             <h2 className="text-base font-bold text-white">Monthly Grievances Trend</h2>
-            <p className="text-xs mt-0.5" style={{ color:'#475569' }}>Tickets received over the last 6 months (all departments)</p>
+            <p className="text-xs mt-0.5" style={{ color:'#475569' }}>
+              Tickets received over the last 6 months ({user?.role === 'Super Admin' ? 'all departments' : 'your department'})
+            </p>
           </div>
           <BarChart bars={monthlyBars} loading={barsLoading}/>
         </div>

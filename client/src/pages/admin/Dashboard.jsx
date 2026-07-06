@@ -6,6 +6,8 @@ import useAuthStore from '../../store/authStore';
 import { getAllComplaints } from '../../api/adminApi';
 import { updateStatus, addComment } from '../../api/complaintApi';
 import useBodyLock from '../../hooks/useBodyLock';
+import { ProcessModal } from './DeptQueue';
+import useDepartments from '../../hooks/useDepartments';
 
 /* ── Constants ────────────────────────────────────────────────── */
 const STATUS_STYLES = {
@@ -79,184 +81,6 @@ const Svg = ({ d }) => (
 );
 
 /* ══════════════════════════════════════════════════════════════
-   Grievance Detail + Action Modal
-══════════════════════════════════════════════════════════════ */
-function ActionModal({ complaint, onClose, onUpdated }) {
-  const { user }  = useAuthStore();
-  const [status, setStatus]   = useState(complaint.status);
-  const [note, setNote]       = useState('');
-  const [comment, setComment] = useState('');
-  const [saving, setSaving]   = useState(false);
-
-  const submittedBy = complaint.isPrivate
-    ? `🔒 Anonymous (${complaint.hashId})`
-    : complaint.submittedBy?.fullName || '—';
-
-  const adminComments = complaint.auditTrail?.filter(a => a.action === 'COMMENT_ADDED') || [];
-
-  const handleSave = async () => {
-    if (status === complaint.status && !comment.trim()) {
-      toast('No changes to save.', { icon:'ℹ️' }); return;
-    }
-    setSaving(true);
-    try {
-      if (status !== complaint.status) {
-        await updateStatus(complaint._id, { status, note: note.trim() || `Status changed to ${status}` });
-      }
-      if (comment.trim()) {
-        await addComment(complaint._id, comment.trim());
-      }
-      toast.success('Complaint updated successfully');
-      onUpdated();
-      onClose();
-    } catch (err) {
-      toast.error(err?.response?.data?.message || 'Update failed');
-    } finally { setSaving(false); }
-  };
-
-  useBodyLock();
-
-  return (
-    <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 200 }}>
-      <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" onClick={onClose}/>
-      <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden fade-in-up"
-        style={{ background:'var(--color-surface-800)', border:'1px solid rgba(255,255,255,0.1)' }}>
-
-        {/* Modal header */}
-        <div className="flex items-start justify-between p-6 shrink-0"
-          style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
-          <div className="min-w-0 pr-4">
-            <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-mono font-bold" style={{ color:'var(--color-brand-400)' }}>
-                #{complaint.ticketNumber}
-              </span>
-              <StatusBadge status={complaint.status}/>
-              <PriorityChip complaint={complaint}/>
-            </div>
-            <h3 className="text-lg font-bold text-white mt-1 leading-snug">{complaint.title}</h3>
-            <p className="text-xs mt-1" style={{ color:'#475569' }}>
-              {complaint.category} · Filed by <strong style={{ color:'#94a3b8' }}>{submittedBy}</strong> · {fmtDate(complaint.createdAt)}
-            </p>
-          </div>
-          <button onClick={onClose} className="shrink-0 p-1.5 rounded-lg transition-colors" style={{ color:'#475569' }}
-            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}
-            onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
-            </svg>
-          </button>
-        </div>
-
-        {/* Scrollable body */}
-        <div className="overflow-y-auto flex-1 p-6 space-y-6">
-
-          {/* Description */}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>Description</p>
-            <div className="rounded-xl p-4 text-sm leading-relaxed text-white/80 whitespace-pre-wrap"
-              style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)' }}>
-              {complaint.description}
-            </div>
-          </div>
-
-          {/* Attachments */}
-          {complaint.attachments?.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>
-                Attachments ({complaint.attachments.length})
-              </p>
-              <div className="flex flex-wrap gap-2">
-                {complaint.attachments.map((att, i) => (
-                  <a key={i} href={`/uploads/${att.filename}`} target="_blank" rel="noreferrer"
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
-                    style={{ background:'rgba(58,110,232,0.12)', color:'var(--color-brand-400)', border:'1px solid rgba(58,110,232,0.2)' }}>
-                    {att.mimetype === 'application/pdf' ? '📄' : '🖼️'} {att.originalName}
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ── Actions ── */}
-          <div className="rounded-xl p-4 space-y-4"
-            style={{ background:'rgba(58,110,232,0.06)', border:'1px solid rgba(58,110,232,0.18)' }}>
-            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color:'#475569' }}>Update Status</p>
-
-            <div className="flex flex-wrap gap-2">
-              {VALID_STATUSES.map(s => (
-                <button key={s} onClick={() => setStatus(s)}
-                  className="text-xs font-semibold px-3 py-1.5 rounded-lg transition-all"
-                  style={{
-                    background: status === s ? STATUS_STYLES[s]?.bg : 'rgba(255,255,255,0.05)',
-                    color:      status === s ? STATUS_STYLES[s]?.color : '#64748b',
-                    border:     status === s ? `1px solid ${STATUS_STYLES[s]?.color}40` : '1px solid rgba(255,255,255,0.08)',
-                  }}>
-                  {s}
-                </button>
-              ))}
-            </div>
-
-            {status !== complaint.status && (
-              <input type="text" placeholder="Reason for status change (optional)…"
-                value={note} onChange={e => setNote(e.target.value)}
-                className="cda-input text-sm"
-              />
-            )}
-          </div>
-
-          {/* Add comment */}
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>
-              Add Response / Comment
-            </p>
-            <textarea rows={3} placeholder="Type your response to the employee…"
-              value={comment} onChange={e => setComment(e.target.value)}
-              className="cda-input text-sm resize-none"
-            />
-          </div>
-
-          {/* Existing comments */}
-          {adminComments.length > 0 && (
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color:'#475569' }}>
-                Previous Responses ({adminComments.length})
-              </p>
-              <div className="space-y-3">
-                {adminComments.map((c, i) => (
-                  <div key={i} className="rounded-xl p-4"
-                    style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)' }}>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-semibold" style={{ color:'var(--color-brand-400)' }}>
-                        {c.performedByDisplay}
-                      </span>
-                      <span className="text-xs" style={{ color:'#475569' }}>
-                        {fmtDate(c.timestamp)} · {fmtTime(c.timestamp)}
-                      </span>
-                    </div>
-                    <p className="text-sm leading-relaxed" style={{ color:'rgba(255,255,255,0.75)' }}>{c.note}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Footer */}
-        <div className="flex items-center justify-between p-5 shrink-0"
-          style={{ borderTop:'1px solid rgba(255,255,255,0.07)' }}>
-          <button onClick={onClose} className="px-5 py-2 rounded-xl text-sm font-semibold transition-colors"
-            style={{ background:'rgba(255,255,255,0.06)', color:'#94a3b8', border:'1px solid rgba(255,255,255,0.1)' }}
-            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.1)'}
-            onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}>
-            Close
-          </button>
-          <button onClick={handleSave} disabled={saving}
-            className="flex items-center gap-2 px-6 py-2 rounded-xl text-sm font-bold transition-all"
-            style={{ background:'linear-gradient(135deg,var(--color-brand-600),var(--color-brand-500))', color:'#fff', boxShadow:'0 4px 16px rgba(58,110,232,0.3)' }}>
-            {saving ? <><span className="spinner" style={{ width:14, height:14 }}/>Saving…</> : '✓ Save Changes'}
-          </button>
-        </div>
-      </div>
     </div>
   );
 }
@@ -272,6 +96,8 @@ export default function AdminDashboard() {
   const [search, setSearch]         = useState('');
   const [statusFilter, setStatusF]  = useState('');
   const [selected, setSelected]     = useState(null);
+  
+  const { departments, loading: deptsLoading } = useDepartments();
 
   const fetch = useCallback(async () => {
     setLoading(true);
@@ -468,12 +294,14 @@ export default function AdminDashboard() {
         </div>
       </div>
 
-      {/* Action Modal */}
+      {/* Process Modal */}
       {selected && (
-        <ActionModal
+        <ProcessModal
           complaint={selected}
           onClose={() => setSelected(null)}
           onUpdated={fetch}
+          departments={departments}
+          deptsLoading={deptsLoading}
         />
       )}
     </DashboardLayout>

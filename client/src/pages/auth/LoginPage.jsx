@@ -246,7 +246,7 @@ export default function LoginPage() {
                   className="block text-sm font-medium mb-2"
                   style={{ color: '#94a3b8' }}
                 >
-                  Official Email / Employee ID
+                  Official Email / Employee ID <span className="text-red-500 font-bold ml-1 inline-block">*</span>
                 </label>
                 <div className="relative">
                   <span
@@ -283,7 +283,7 @@ export default function LoginPage() {
                     className="text-sm font-medium"
                     style={{ color: '#94a3b8' }}
                   >
-                    Password
+                    Password <span className="text-red-500 font-bold ml-1 inline-block">*</span>
                   </label>
                   <Link
                     to="/forgot-password"

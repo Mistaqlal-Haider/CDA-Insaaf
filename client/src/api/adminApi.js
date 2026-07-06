@@ -11,6 +11,8 @@ export const getDepartmentHeads= (params = {})             => api.get('/admin/de
 export const updateUserStatus  = (userId, accountStatus)   => api.patch(`/admin/users/${userId}/status`, { accountStatus });
 export const updateUserRole    = (userId, role)            => api.patch(`/admin/users/${userId}/role`, { role });
 export const changeDepartment  = (userId, department)      => api.patch(`/admin/users/${userId}/department`, { department });
+export const updateUserIdentity= (userId, data)            => api.patch(`/admin/users/${userId}/identity`, data);
+
 
 // ── Complaints (SRS-33, SRS-39) ───────────────────────────────────────────────
 export const getAllComplaints  = (params = {})              => api.get('/complaints', { params });

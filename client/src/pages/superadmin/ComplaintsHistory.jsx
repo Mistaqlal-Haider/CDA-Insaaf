@@ -6,6 +6,7 @@ import { getComplaint, revealIdentity, escalateComplaint } from '../../api/compl
 import useDepartments from '../../hooks/useDepartments';
 import useAuthStore from '../../store/authStore';
 import useBodyLock from '../../hooks/useBodyLock';
+import EvidenceViewer from '../../components/ui/EvidenceViewer';
 
 /* ── Constants ─────────────────────────────────────────────────── */
 const STATUSES    = ['Pending','Under Review','In-Progress','Resolved','Closed'];
@@ -222,13 +223,13 @@ function AuditModal({ complaintId, onClose }) {
 
   return (
     <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 200 }}>
-      <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" onClick={onClose}/>
-      <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden fade-in-up"
-        style={{ background:'var(--color-surface-800)', border:'1px solid rgba(255,255,255,0.1)' }}>
+      <div className="absolute inset-0 backdrop-blur-xl" style={{ background: 'var(--theme-overlay)' }} onClick={onClose}/>
+      <div className="relative w-full max-w-2xl max-h-[90vh] flex flex-col rounded-2xl overflow-hidden fade-in-up theme-surface"
+        style={{ background:'var(--theme-surface)', border:'1px solid var(--theme-border)' }}>
 
         {/* Modal header */}
         <div className="flex items-start justify-between p-6 shrink-0"
-          style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
+          style={{ borderBottom:'1px solid var(--theme-border)' }}>
           {loading ? (
             <div className="space-y-2">
               <div className="h-5 w-48 rounded-lg animate-pulse" style={{ background:'rgba(255,255,255,0.08)' }}/>
@@ -251,10 +252,10 @@ function AuditModal({ complaintId, onClose }) {
                     style={{ background:'rgba(245,158,11,0.15)', color:'#f59e0b' }}>🔓 Identity Revealed</span>
                 )}
               </div>
-              <h3 className="text-lg font-bold text-white leading-snug">{data?.title}</h3>
-              <p className="text-xs mt-1" style={{ color:'#475569' }}>
+              <h3 className="text-lg font-bold leading-snug" style={{ color:'var(--theme-text)' }}>{data?.title}</h3>
+              <p className="text-xs mt-1" style={{ color:'var(--theme-text-muted)' }}>
                 {data?.category} · {data?.assignedDepartment} · Filed by{' '}
-                <strong style={{ color: revealedEmployee ? '#fbbf24' : '#94a3b8' }}>{submitterLabel}</strong>
+                <strong style={{ color: revealedEmployee ? '#fbbf24' : 'var(--theme-text)' }}>{submitterLabel}</strong>
               </p>
             </div>
           )}
@@ -279,8 +280,8 @@ function AuditModal({ complaintId, onClose }) {
                 Reveal Identity
               </button>
             )}
-            <button onClick={onClose} className="p-1.5 rounded-lg" style={{ color:'#475569' }}
-              onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}
+            <button onClick={onClose} className="p-1.5 rounded-lg" style={{ color:'var(--theme-text-muted)' }}
+              onMouseEnter={e=>e.currentTarget.style.background='var(--theme-card)'}
               onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -301,30 +302,14 @@ function AuditModal({ complaintId, onClose }) {
             <>
               {/* Description */}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>Description</p>
-                <div className="rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap"
-                  style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)', color:'rgba(255,255,255,0.8)' }}>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'var(--theme-text-muted)' }}>Description</p>
+                <div className="rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap theme-surface"
+                  style={{ background:'var(--theme-card)', border:'1px solid var(--theme-border)', color:'var(--theme-text)' }}>
                   {data?.description}
                 </div>
               </div>
 
-              {/* Attachments */}
-              {data?.attachments?.length > 0 && (
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>
-                    Attachments ({data.attachments.length})
-                  </p>
-                  <div className="flex flex-wrap gap-2">
-                    {data.attachments.map((a,i) => (
-                      <a key={i} href={`/uploads/${a.filename}`} target="_blank" rel="noreferrer"
-                        className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium"
-                        style={{ background:'rgba(58,110,232,0.12)', color:'var(--color-brand-400)', border:'1px solid rgba(58,110,232,0.2)' }}>
-                        {a.mimetype==='application/pdf'?'📄':'🖼️'} {a.originalName}
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <EvidenceViewer attachments={data?.attachments || []} isDark={true} />
 
               {/* Transfer history */}
               {data?.transferHistory?.length > 0 && (
@@ -348,7 +333,7 @@ function AuditModal({ complaintId, onClose }) {
 
               {/* Full Audit Trail Timeline */}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color:'#475569' }}>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color:'var(--theme-text-muted)' }}>
                   Full Audit Trail ({trail.length} events)
                 </p>
                 {trail.length === 0 ? (
@@ -356,7 +341,7 @@ function AuditModal({ complaintId, onClose }) {
                 ) : (
                   <div className="relative">
                     {/* vertical line */}
-                    <div className="absolute left-[11px] top-0 bottom-0 w-px" style={{ background:'rgba(255,255,255,0.07)' }}/>
+                    <div className="absolute left-[11px] top-0 bottom-0 w-px" style={{ background:'var(--theme-border)' }}/>
                     <div className="space-y-4">
                       {trail.map((entry, i) => {
                         const meta = ACTION_LABELS[entry.action] || { label: entry.action, color:'#64748b' };
@@ -370,16 +355,16 @@ function AuditModal({ complaintId, onClose }) {
                             <div className="flex-1 pb-2">
                               <div className="flex items-center justify-between gap-2 flex-wrap">
                                 <span className="text-xs font-bold" style={{ color:meta.color }}>{meta.label}</span>
-                                <span className="text-xs" style={{ color:'#475569' }}>
+                                <span className="text-xs" style={{ color:'var(--theme-text-muted)' }}>
                                   {fmtDate(entry.timestamp)} · {fmtTime(entry.timestamp)}
                                 </span>
                               </div>
-                              <p className="text-xs mt-0.5 font-medium" style={{ color:'#64748b' }}>
+                              <p className="text-xs mt-0.5 font-medium" style={{ color:'var(--theme-text-muted)' }}>
                                 by {entry.performedByDisplay}
                               </p>
                               {entry.note && (
-                                <div className="mt-2 rounded-lg px-3 py-2 text-xs leading-relaxed"
-                                  style={{ background:'rgba(255,255,255,0.04)', color:'rgba(255,255,255,0.75)' }}>
+                                <div className="mt-2 rounded-lg px-3 py-2 text-xs leading-relaxed theme-surface"
+                                  style={{ background:'var(--theme-card)', border:'1px solid var(--theme-border)', color:'var(--theme-text)' }}>
                                   {entry.note}
                                 </div>
                               )}
@@ -415,7 +400,7 @@ function AuditModal({ complaintId, onClose }) {
         </div>
 
         {/* Footer */}
-        <div className="p-4 shrink-0" style={{ borderTop:'1px solid rgba(255,255,255,0.07)' }}>
+        <div className="p-4 shrink-0" style={{ borderTop:'1px solid var(--theme-border)' }}>
           {/* SRS-50: Show revealed identity card in footer if revealed */}
           {revealedEmployee && (
             <div className="mb-3 rounded-xl px-4 py-3 fade-in-up"
@@ -526,9 +511,9 @@ function AuditModal({ complaintId, onClose }) {
           )}
 
           <button onClick={onClose} className="w-full py-2 rounded-xl text-sm font-semibold transition-colors"
-            style={{ background:'rgba(255,255,255,0.06)', color:'#94a3b8', border:'1px solid rgba(255,255,255,0.1)' }}
-            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.1)'}
-            onMouseLeave={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}>
+            style={{ background:'var(--theme-card)', color:'var(--theme-text-muted)', border:'1px solid var(--theme-border)' }}
+            onMouseEnter={e=>e.currentTarget.style.background='var(--theme-card-hover)'}
+            onMouseLeave={e=>e.currentTarget.style.background='var(--theme-card)'}>
             Close
           </button>
         </div>

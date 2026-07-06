@@ -92,7 +92,7 @@ function AuthInput({ label, id, icon, type = 'text', error, rightSlot, ...rest }
     <div>
       {label && (
         <label htmlFor={id} className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-0.5">
-          {label}
+          {label} <span className="text-red-500 ml-0.5">*</span>
         </label>
       )}
       <div className="relative">
@@ -127,7 +127,7 @@ function AuthSelect({ label, id, icon, error, children, ...rest }) {
     <div>
       {label && (
         <label htmlFor={id} className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-0.5">
-          {label}
+          {label} <span className="text-red-500 ml-0.5">*</span>
         </label>
       )}
       <div className="relative">
@@ -439,7 +439,7 @@ function AuthModal({ view, onClose, onSwitchView, showAuthModal }) {
         <div className="space-y-1.5 md:col-span-2">
           <div>
             <label className="block text-[11px] font-bold text-slate-700 uppercase tracking-wide mb-0.5">
-              Security Verification
+              Security Verification <span className="text-red-500 ml-0.5">*</span>
             </label>
             <div className={`flex gap-2 items-stretch border border-slate-300 rounded-lg overflow-hidden ${
               errs.captcha ? 'border-red-400' : 'border-slate-200'

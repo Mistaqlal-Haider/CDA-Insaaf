@@ -25,6 +25,36 @@ const isCritical = (n) => {
 };
 
 /* ══════════════════════════════════════════════════════════════════
+   Sound Helper
+   ══════════════════════════════════════════════════════════════════ */
+const playNotificationSound = () => {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContext) return;
+    const ctx = new AudioContext();
+    const osc = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+
+    osc.type = 'sine';
+    // Gentle chime
+    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+    osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+
+    gainNode.gain.setValueAtTime(0, ctx.currentTime);
+    gainNode.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 0.05);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+
+    osc.connect(gainNode);
+    gainNode.connect(ctx.destination);
+
+    osc.start(ctx.currentTime);
+    osc.stop(ctx.currentTime + 0.5);
+  } catch (e) {
+    // Ignore audio autoplay restrictions
+  }
+};
+
+/* ══════════════════════════════════════════════════════════════════
    Bell SVG icon
    ══════════════════════════════════════════════════════════════════ */
 function BellIcon({ hasUnread }) {
@@ -91,6 +121,7 @@ export default function NotificationBell({ isDark }) {
     // ── Handler definitions ─────────────────────────────────────
     // Standard bell notification (STATUS_CHANGED, COMMENT_ADDED, etc.)
     const onNotification = (payload) => {
+      playNotificationSound();
       setNotifications((prev) => [payload, ...prev]);
       setUnreadCount((prev) => prev + 1);
       toast(payload.message || 'New notification', {
@@ -110,29 +141,12 @@ export default function NotificationBell({ isDark }) {
         createdAt: payload.timestamp || new Date().toISOString(),
         complaint: payload.complaintId,
       };
+      playNotificationSound();
       setNotifications((prev) => [syntheticNotif, ...prev]);
       setUnreadCount((prev) => prev + 1);
       toast.error(syntheticNotif.message, { duration: 7000, style: { fontSize: '13px' } });
     };
 
-    // Employee ticket status update — fires from updateStatus controller
-    const onTicketUpdate = (payload) => {
-      const syntheticNotif = {
-        _id: `ticket-${payload.complaintId}-${Date.now()}`,
-        type: 'STATUS_CHANGED',
-        message: `Your ticket status has been updated to "${payload.status}".`,
-        isRead: false,
-        createdAt: new Date().toISOString(),
-        complaint: payload.complaintId,
-      };
-      setNotifications((prev) => [syntheticNotif, ...prev]);
-      setUnreadCount((prev) => prev + 1);
-      toast(`Status updated: ${payload.status}`, {
-        icon: '🔄',
-        duration: 5000,
-        style: { fontSize: '13px' },
-      });
-    };
 
     // ── Attach listeners ─────────────────────────────────────────
     // The socket may not exist yet at mount (created async inside authStore.login).
@@ -146,15 +160,12 @@ export default function NotificationBell({ isDark }) {
       socketRef = sock;
       sock.on('notification', onNotification);
       sock.on('escalationAlert', onEscalationAlert);
-      sock.on('ticket_update', onTicketUpdate);
       // Also re-bind after a reconnect (socket.io drops listeners on reconnect)
       sock.on('connect', () => {
         sock.off('notification', onNotification);
         sock.off('escalationAlert', onEscalationAlert);
-        sock.off('ticket_update', onTicketUpdate);
         sock.on('notification', onNotification);
         sock.on('escalationAlert', onEscalationAlert);
-        sock.on('ticket_update', onTicketUpdate);
       });
     };
 
@@ -180,7 +191,6 @@ export default function NotificationBell({ isDark }) {
       if (socketRef) {
         socketRef.off('notification', onNotification);
         socketRef.off('escalationAlert', onEscalationAlert);
-        socketRef.off('ticket_update', onTicketUpdate);
       }
     };
   }, []);
@@ -199,8 +209,8 @@ export default function NotificationBell({ isDark }) {
   /* ── REST: mark persistently read when clear option is activated ── */
   const handleClearAll = async () => {
     try {
-      await api.put('/notifications/mark-read');
-      setNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+      await api.delete('/notifications');
+      setNotifications([]);
       setUnreadCount(0);
     } catch {
       toast.error('Failed to clear notifications');
@@ -366,7 +376,7 @@ export default function NotificationBell({ isDark }) {
                             : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
                         }`}
                       >
-                        {isCrit ? '⚠️' : n.type === 'STATUS_CHANGED' ? '🔄' : n.type === 'COMMENT_ADDED' ? '💬' : '🔔'}
+                        {isCrit ? '⚠️' : n.type === 'STATUS_CHANGED' ? '🔄' : n.type === 'COMMENT_ADDED' ? '💬' : n.type === 'NEW_REGISTRATION' ? '👤' : '🔔'}
                       </div>
 
                       {/* Content */}

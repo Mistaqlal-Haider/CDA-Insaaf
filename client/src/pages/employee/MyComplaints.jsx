@@ -67,18 +67,18 @@ function DetailModal({ complaintId, onClose }) {
   return (
     <div className="fixed inset-0 flex items-center justify-center p-4" style={{ zIndex: 200 }}>
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/90 backdrop-blur-xl" onClick={onClose}/>
+      <div className="absolute inset-0 backdrop-blur-xl" style={{ background: 'var(--theme-overlay)' }} onClick={onClose}/>
 
-      <div className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl fade-in-up overflow-hidden"
-        style={{ background:'var(--color-surface-800)', border:'1px solid rgba(255,255,255,0.1)' }}>
+      <div className="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-2xl fade-in-up overflow-hidden theme-surface"
+        style={{ background:'var(--theme-surface)', border:'1px solid var(--theme-border)' }}>
 
         {/* Modal header */}
         <div className="flex items-start justify-between p-6 shrink-0"
-          style={{ borderBottom:'1px solid rgba(255,255,255,0.07)' }}>
+          style={{ borderBottom:'1px solid var(--theme-border)' }}>
           {loading ? (
             <div className="space-y-2">
-              <div className="h-5 w-64 rounded-lg animate-pulse" style={{ background:'rgba(255,255,255,0.08)' }}/>
-              <div className="h-3 w-32 rounded-lg animate-pulse" style={{ background:'rgba(255,255,255,0.05)' }}/>
+              <div className="h-5 w-64 rounded-lg animate-pulse" style={{ background:'var(--theme-border)' }}/>
+              <div className="h-3 w-32 rounded-lg animate-pulse" style={{ background:'var(--theme-border-soft)' }}/>
             </div>
           ) : (
             <div className="min-w-0 pr-4">
@@ -92,15 +92,15 @@ function DetailModal({ complaintId, onClose }) {
                     style={{ background:'rgba(168,85,247,0.15)', color:'#c084fc' }}>🔒 Anonymous</span>
                 )}
               </div>
-              <h3 className="text-lg font-bold text-white mt-1 leading-snug">{detail?.title}</h3>
-              <p className="text-xs mt-1" style={{ color:'#475569' }}>
-                {detail?.category} · Routed to <strong style={{ color:'#94a3b8' }}>{detail?.assignedDepartment}</strong> · {fmtDate(detail?.createdAt)}
+              <h3 className="text-lg font-bold mt-1 leading-snug" style={{ color:'var(--theme-text)' }}>{detail?.title}</h3>
+              <p className="text-xs mt-1" style={{ color:'var(--theme-text-muted)' }}>
+                {detail?.category} · Routed to <strong style={{ color:'var(--theme-text)' }}>{detail?.assignedDepartment}</strong> · {fmtDate(detail?.createdAt)}
               </p>
             </div>
           )}
           <button onClick={onClose} className="shrink-0 p-1.5 rounded-lg transition-colors"
-            style={{ color:'#475569' }}
-            onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.06)'}
+            style={{ color:'var(--theme-text-muted)' }}
+            onMouseEnter={e=>e.currentTarget.style.background='var(--theme-card)'}
             onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
             <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -112,15 +112,15 @@ function DetailModal({ complaintId, onClose }) {
         <div className="overflow-y-auto flex-1 p-6 space-y-6">
           {loading ? (
             <div className="space-y-3">
-              {[1,2,3].map(i=><div key={i} className="h-16 rounded-xl animate-pulse" style={{ background:'rgba(255,255,255,0.05)' }}/>)}
+              {[1,2,3].map(i=><div key={i} className="h-16 rounded-xl animate-pulse" style={{ background:'var(--theme-card)' }}/>)}
             </div>
           ) : (
             <>
               {/* Description */}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>Description</p>
-                <div className="rounded-xl p-4 text-sm leading-relaxed text-white/80 whitespace-pre-wrap"
-                  style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'var(--theme-text-muted)' }}>Description</p>
+                <div className="rounded-xl p-4 text-sm leading-relaxed whitespace-pre-wrap theme-surface"
+                  style={{ background:'var(--theme-card)', border:'1px solid var(--theme-border)', color:'var(--theme-text)' }}>
                   {detail?.description}
                 </div>
               </div>
@@ -128,17 +128,17 @@ function DetailModal({ complaintId, onClose }) {
               {/* Attachments */}
               {detail?.attachments?.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'#475569' }}>
+                  <p className="text-xs font-semibold uppercase tracking-wider mb-2" style={{ color:'var(--theme-text-muted)' }}>
                     Evidence ({detail.attachments.length} file{detail.attachments.length>1?'s':''})
                   </p>
                   <div className="flex flex-wrap gap-2">
                     {detail.attachments.map((att, i) => (
                       <a key={i} href={`/uploads/${att.filename}`} target="_blank" rel="noreferrer"
                         className="flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium transition-colors"
-                        style={{ background:'rgba(58,110,232,0.12)', color:'var(--color-brand-400)', border:'1px solid rgba(58,110,232,0.2)' }}>
+                        style={{ background:'rgba(58,110,232,0.12)', color:'var(--color-brand-600)', border:'1px solid rgba(58,110,232,0.2)' }}>
                         <span>{att.mimetype==='application/pdf'?'📄':'🖼️'}</span>
                         {att.originalName}
-                        <span style={{ color:'#475569' }}>({(att.size/1024).toFixed(0)} KB)</span>
+                        <span style={{ color:'var(--theme-text-muted)' }}>({(att.size/1024).toFixed(0)} KB)</span>
                       </a>
                     ))}
                   </div>
@@ -147,25 +147,25 @@ function DetailModal({ complaintId, onClose }) {
 
               {/* Admin Comments */}
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color:'#475569' }}>
+                <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color:'var(--theme-text-muted)' }}>
                   Admin Comments {comments.length > 0 && `(${comments.length})`}
                 </p>
                 {comments.length === 0 ? (
-                  <p className="text-sm text-center py-6" style={{ color:'#334155' }}>No comments from the department yet.</p>
+                  <p className="text-sm text-center py-6" style={{ color:'var(--theme-text-faint)' }}>No comments from the department yet.</p>
                 ) : (
                   <div className="space-y-3">
                     {comments.map((c,i) => (
-                      <div key={i} className="rounded-xl p-4"
-                        style={{ background:'rgba(255,255,255,0.04)', border:'1px solid rgba(255,255,255,0.06)' }}>
+                      <div key={i} className="rounded-xl p-4 theme-surface"
+                        style={{ background:'var(--theme-card)', border:'1px solid var(--theme-border)' }}>
                         <div className="flex items-center justify-between mb-2">
-                          <span className="text-xs font-semibold" style={{ color:'var(--color-brand-400)' }}>
+                          <span className="text-xs font-semibold" style={{ color:'var(--color-brand-500)' }}>
                             {c.performedByDisplay}
                           </span>
-                          <span className="text-xs" style={{ color:'#475569' }}>
+                          <span className="text-xs" style={{ color:'var(--theme-text-muted)' }}>
                             {fmtDate(c.timestamp)} · {fmtTime(c.timestamp)}
                           </span>
                         </div>
-                        <p className="text-sm text-white/80 leading-relaxed">{c.note}</p>
+                        <p className="text-sm leading-relaxed" style={{ color:'var(--theme-text)' }}>{c.note}</p>
                       </div>
                     ))}
                   </div>
@@ -175,13 +175,13 @@ function DetailModal({ complaintId, onClose }) {
               {/* Status timeline */}
               {statusChanges.length > 0 && (
                 <div>
-                  <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color:'#475569' }}>Status History</p>
+                  <p className="text-xs font-semibold uppercase tracking-wider mb-3" style={{ color:'var(--theme-text-muted)' }}>Status History</p>
                   <div className="space-y-2">
                     {statusChanges.map((s,i) => (
                       <div key={i} className="flex items-center gap-3 text-xs">
-                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background:'var(--color-brand-400)' }}/>
-                        <span style={{ color:'#94a3b8' }}>{s.note}</span>
-                        <span className="ml-auto" style={{ color:'#475569' }}>{fmtDate(s.timestamp)}</span>
+                        <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background:'var(--color-brand-500)' }}/>
+                        <span style={{ color:'var(--theme-text-faint)' }}>{s.note}</span>
+                        <span className="ml-auto" style={{ color:'var(--theme-text-muted)' }}>{fmtDate(s.timestamp)}</span>
                       </div>
                     ))}
                   </div>
@@ -330,7 +330,7 @@ export default function MyComplaints() {
                   : filtered.map((c, idx) => (
                     <tr key={c._id}
                       className="cursor-pointer transition-colors"
-                      onClick={() => setSelectedId(c._id)}
+                      onClick={() => navigate(`/complaints/${c._id}`)}
                       style={{ borderBottom: idx<filtered.length-1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}
                       onMouseEnter={e=>e.currentTarget.style.background='rgba(255,255,255,0.04)'}
                       onMouseLeave={e=>e.currentTarget.style.background='transparent'}>
@@ -383,13 +383,7 @@ export default function MyComplaints() {
         </div>
       </div>
 
-      {/* Detail Modal */}
-      {selectedId && (
-        <DetailModal
-          complaintId={selectedId}
-          onClose={() => setSelectedId(null)}
-        />
-      )}
+
     </DashboardLayout>
   );
 }
